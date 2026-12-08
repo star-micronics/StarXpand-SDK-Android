@@ -40,6 +40,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.starmicronics.stario10.InterfaceType
 import com.starmicronics.stario10.StarConnectionSettings
 import com.starmicronics.stario10.StarPrinter
+import com.starmicronics.stario10.options.PrintOptions
 import com.starmicronics.stario10.starxpandcommand.DocumentBuilder
 import com.starmicronics.stario10.starxpandcommand.MagnificationParameter
 import com.starmicronics.stario10.starxpandcommand.PageModeBuilder
@@ -256,10 +257,11 @@ class TemplatePrintViewModel(): ViewModel() {
                     )
                 val fieldData: String = Scanner(inputStream).useDelimiter("\\A").next()
 
-                printer.template = template
+                val options = PrintOptions()
+                options.template = template
 
                 printer.openAsync().await()
-                printer.printAsync(fieldData).await()
+                printer.printAsync(fieldData, options).await()
 
                 log = "Success"
             } catch (e: Exception) {

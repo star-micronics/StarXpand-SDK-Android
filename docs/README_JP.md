@@ -29,11 +29,12 @@ StarIO10ライブラリが提供するAPIの一部は、実行時にユーザー
 
 | Language | StarIO10 Kotlin Version | Platform | OS Version[*1](#AndroidBle) [*2](#OsVersion) | Arch | Test Environment[*3](#TestEnvironment) |
 | --- | --- | --- | --- | --- | --- |
-| Kotlin | 1.8.22 | Android | Android 8.0 以降 | arm64-v8a, armeabi-v7a, x86, x86_64 | Gradle 9.4.1, AGP 9.2.1 |
+| Kotlin | 1.8.22[*4](#KotlinVersion) | Android | Android 8.0 以降 | arm64-v8a, armeabi-v7a, x86, x86_64 | Gradle 9.4.1, AGP 9.2.1 |
 
 <a id="AndroidBle"></a>*1 Bluetooth Low Energyインターフェースは、Android 12.0以降でのみサポートしています。<br>
 <a id="OsVersion"></a>*2 動作確認は Android 11 以降で実施しています。Android 8 ~ 10 については、設計上動作可能です。<br>
-<a id="TestEnvironment"></a>*3 SDK同梱のサンプルアプリをビルドして動作することを確認しています。
+<a id="TestEnvironment"></a>*3 SDK同梱のサンプルアプリをビルドして動作することを確認しています。<br>
+<a id="KotlinVersion"></a>*4 StarIO10の次回以降のアップデートにて、StarIO10のビルドに使用するKotlinバージョンを、[AGPに組み込まれたKotlinバージョン](https://developer.android.com/build/migrate-to-built-in-kotlin)に変更する予定です。これに伴い、StarIO10を利用するアプリケーションで必要なKotlinバージョンが上がる可能性があります。詳細は変更を行うアップデートのリリース時にお知らせします。
 
 ## 導入
 
@@ -168,6 +169,16 @@ Bluetooth Low Energy通信を行う場合、ペアリングを行う必要があ
 ペアリングの手順については、[こちら](https://star-m.jp/products/s_print/sdk/starxpand/manual/ja/pairing.html)を参照ください。
 
 Androidデバイスがサイレントモードの場合、ペアリングが正常に行えない場合があります。ペアリングを行う際は、サイレントモードを解除してください。
+
+#### 2.5. アプリの圧縮、難読化、最適化を行う場合
+
+`build.gradle`で`minifyEnabled`を`true`に設定する場合、StarIO10の機能が正常に動作しない可能性があります。  
+`proguard-rules.pro`ファイルに以下の設定を追加し、StarIO10のパッケージを除外してください。
+
+```
+-keep class com.starmicronics.stario10.** { *; }
+-keep class com.starmicronics.starlogger.** { *; }
+```
 
 ## サンプル
 

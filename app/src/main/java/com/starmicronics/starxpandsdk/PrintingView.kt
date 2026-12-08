@@ -32,8 +32,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.starmicronics.stario10.InterfaceType
+import com.starmicronics.stario10.PrintProgressDelegate
+import com.starmicronics.stario10.PrintProgressStep
 import com.starmicronics.stario10.StarConnectionSettings
+import com.starmicronics.stario10.StarIO10Exception
 import com.starmicronics.stario10.StarPrinter
+import com.starmicronics.stario10.StarPrinterStatus
+import com.starmicronics.stario10.options.PrintOptions
 import com.starmicronics.stario10.starxpandcommand.DocumentBuilder
 import com.starmicronics.stario10.starxpandcommand.DrawerBuilder
 import com.starmicronics.stario10.starxpandcommand.MagnificationParameter
@@ -49,7 +54,10 @@ import com.starmicronics.stario10.starxpandcommand.printer.QRCodeLevel
 import com.starmicronics.stario10.starxpandcommand.printer.QRCodeParameter
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
 @Preview(showBackground = true)
 @Composable
@@ -142,27 +150,51 @@ class PrintingViewModel: ViewModel() {
     ) {
         viewModelScope.launch {
             _isProcessing.value = true
-            var log = ""
-            _logText.value = log
+            _logText.value = ""
 
             val printer = StarPrinter(starConnectionSettings, context)
+            printer.printProgressDelegate = object : PrintProgressDelegate() {
+                override fun onPrintProgress(step: PrintProgressStep, requestId: String?) {
+                    appendLog("Progress: $step ($requestId)")
+                }
+
+                override fun onPrintError(step: PrintProgressStep, requestId: String?, e: StarIO10Exception) {
+                    appendLog("Print Error: $step ($requestId) ${e.message}")
+                }
+
+                override fun onWaitingForPrinterReady(requestId: String?, status: StarPrinterStatus) {
+                    // Notified when the printer is holding paper. Printing resumes after the paper is removed.
+                    appendLog("Waiting for Printer Ready: ($requestId) paperPresent=${status.detail.paperPresent}")
+                }
+            }
+
             try {
                 printer.openAsync().await()
 
-                printer.printAsync(createDrawerCommand()).await()
+                val timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss")
 
-                printer.printAsync(createPrinterCommand(context)).await()
+                val drawerOptions = PrintOptions()
+                drawerOptions.enableCheckStatus = false
+                drawerOptions.requestId = "drawer-${LocalTime.now().format(timeFormatter)}"
+                printer.printAsync(createDrawerCommand(), drawerOptions).await()
 
-                log = "Success"
+                val printerOptions = PrintOptions()
+                printerOptions.requestId = "receipt-${LocalTime.now().format(timeFormatter)}"
+                printer.printAsync(createPrinterCommand(context), printerOptions).await()
+
+                appendLog("\nSuccess")
             } catch (e: Exception) {
-                log = "Error: ${e.message}"
+                appendLog("\nError: ${e.message}")
             } finally {
                 printer.closeAsync().await()
             }
-            Log.d("Printing", log)
-            _logText.value = log
             _isProcessing.value = false
         }
+    }
+
+    private fun appendLog(message: String) {
+        Log.d("Printing", message)
+        _logText.update { it + message + "\n" }
     }
 
     private fun createPrinterCommand(context: Context): String {

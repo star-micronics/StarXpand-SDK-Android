@@ -29,11 +29,12 @@ Please refer [here](DIAG_INFO.md) for details.
 
 | Language | StarIO10 Kotlin Version | Platform | Version[*1](#AndroidBle) [*2](#OsVersion) | Arch | Test Environment[*3](#TestEnvironment) |
 | --- | --- | --- | --- | --- | --- |
-| Kotlin | 1.8.22 | Android | Android 8.0 or later | arm64-v8a, armeabi-v7a, x86, x86_64 | Gradle 9.4.1, AGP 9.2.1 |
+| Kotlin | 1.8.22[*4](#KotlinVersion) | Android | Android 8.0 or later | arm64-v8a, armeabi-v7a, x86, x86_64 | Gradle 9.4.1, AGP 9.2.1 |
 
 <a id="AndroidBle"></a>*1 The Bluetooth Low Energy interface is only supported on Android 12.0 and later.<br>
 <a id="OsVersion"></a>*2 Testing has been performed on Android 11 or later. For Android 8.0 to 10, operation is expected to be possible on the design.<br>
-<a id="TestEnvironment"></a>*3 The sample app included with this SDK is being built, and its operation is being confirmed.
+<a id="TestEnvironment"></a>*3 The sample app included with this SDK is being built, and its operation is being confirmed.<br>
+<a id="KotlinVersion"></a>*4 In a future StarIO10 update, the Kotlin version used to build StarIO10 is planned to change to the [version bundled with AGP](https://developer.android.com/build/migrate-to-built-in-kotlin). As a result, the minimum Kotlin version required for applications using StarIO10 may increase. Details will be announced when the change is released.
 
 ## Installation
 
@@ -168,6 +169,16 @@ When using Bluetooth Low Energy communication, pairing is required.
 For pairing instructions, please refer to [here](https://star-m.jp/products/s_print/sdk/starxpand/manual/en/pairing.html).
 
 Please note that if the Android device is in silent mode, pairing may not be performed correctly. Please disable silent mode when performing pairing.
+
+#### 2.5. When shrinking, obfuscating, and optimizing your app
+
+If you set `minifyEnabled` to `true` in `build.gradle`, the StarIO10 functions may not work correctly.  
+Add the following settings to the `proguard-rules.pro` file to exclude the StarIO10 packages.
+
+```
+-keep class com.starmicronics.stario10.** { *; }
+-keep class com.starmicronics.starlogger.** { *; }
+```
 
 ## Examples
 
